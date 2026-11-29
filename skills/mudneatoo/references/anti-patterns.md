@@ -195,7 +195,7 @@ The text fields, select and checkbox bind the same way (SKILL.md → Page Struct
 
 ## Anti-Pattern 4: EditForm with DataAnnotationsValidator
 
-Using Blazor's `EditForm` and `DataAnnotationsValidator` instead of `MudForm` with MudNeatoo components.
+Using Blazor's `EditForm` and `DataAnnotationsValidator` instead of MudNeatoo components bound to the entity, with no form wrapper.
 
 ### Wrong
 
