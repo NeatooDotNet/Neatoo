@@ -540,6 +540,9 @@ internal static IServiceCollection AddDesignClient(this IServiceCollection servi
     // The domain's DI-provided rules, registered on both tiers.
     services.AddDesignDomainRules();
 
+    // The services the domain's constructors take, registered on both tiers.
+    services.AddDesignDomainSharedServices();
+
     // RemoteFactory's transport: this app's own two-line helper, not a
     // library method. It registers the keyed HttpClient the proxies call
     // through (RemoteFactoryServices.HttpClientKey) - the RemoteFactory
@@ -557,7 +560,7 @@ internal static IServiceCollection AddDesignClient(this IServiceCollection servi
     return services;
 }
 ```
-<sup><a href='/src/Design/Design.App/ClientServices.cs#L27-L57' title='Snippet source file'>snippet source</a> | <a href='#snippet-skill-client-composition' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/src/Design/Design.App/ClientServices.cs#L27-L60' title='Snippet source file'>snippet source</a> | <a href='#snippet-skill-client-composition' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 <!-- snippet: skill-server-composition -->
@@ -578,6 +581,9 @@ internal static IServiceCollection AddDesignServer(this IServiceCollection servi
     // The domain's DI-provided rules, registered on both tiers.
     services.AddDesignDomainRules();
 
+    // The services the domain's constructors take, registered on both tiers.
+    services.AddDesignDomainSharedServices();
+
     // The [Service] dependencies the operations resolve: repositories and
     // the other server-only services. Singleton here so the in-memory rows
     // survive across requests.
@@ -586,7 +592,7 @@ internal static IServiceCollection AddDesignServer(this IServiceCollection servi
     return services;
 }
 ```
-<sup><a href='/src/Design/Design.Server/ServerServices.cs#L38-L61' title='Snippet source file'>snippet source</a> | <a href='#snippet-skill-server-composition' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/src/Design/Design.Server/ServerServices.cs#L38-L64' title='Snippet source file'>snippet source</a> | <a href='#snippet-skill-server-composition' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 ## Related

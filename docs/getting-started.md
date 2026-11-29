@@ -427,7 +427,7 @@ public static class DomainRegistration
     }
 }
 ```
-<sup><a href='/src/Design/Design.Domain/DI/DomainRegistration.cs#L14-L35' title='Snippet source file'>snippet source</a> | <a href='#snippet-skill-rules-di-registration' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/src/Design/Design.Domain/DI/DomainRegistration.cs#L21-L42' title='Snippet source file'>snippet source</a> | <a href='#snippet-skill-rules-di-registration' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 To use a generated factory, inject the factory interface (`IProductFactory`) into the Blazor component: `await ProductFactory.Fetch(id)` returns the entity, or `null` when there is no such product.
