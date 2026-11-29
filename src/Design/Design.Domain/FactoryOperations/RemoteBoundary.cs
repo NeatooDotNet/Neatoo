@@ -166,7 +166,8 @@ internal partial class ServiceInjectionDemo : EntityBase<ServiceInjectionDemo>, 
     // Constructor Injection: Available Everywhere
     // =========================================================================
     // IEntityBaseServices is in BOTH client and server DI containers.
-    // ISharedConfiguration (hypothetical) could also be registered on both.
+    // ISharedConfiguration is too: both compositions call
+    // AddDesignDomainSharedServices (DI/DomainRegistration.cs).
     // =========================================================================
     public ServiceInjectionDemo(
         IEntityBaseServices<ServiceInjectionDemo> services,
@@ -397,6 +398,18 @@ public interface IRemoteDemoRepository
 public interface ISharedConfiguration
 {
     string DefaultName { get; }
+}
+
+/// <summary>
+/// The ISharedConfiguration both tiers register (DI/DomainRegistration.cs).
+/// It lives in the domain assembly because the client references nothing else
+/// that could hold it.
+/// </summary>
+internal sealed class SharedConfiguration : ISharedConfiguration
+{
+    internal const string DefaultNameValue = "New item";
+
+    public string DefaultName => DefaultNameValue;
 }
 
 public interface IDbContext

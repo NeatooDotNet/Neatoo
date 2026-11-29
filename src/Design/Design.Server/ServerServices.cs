@@ -51,6 +51,9 @@ internal static class ServerServices
         // The domain's DI-provided rules, registered on both tiers.
         services.AddDesignDomainRules();
 
+        // The services the domain's constructors take, registered on both tiers.
+        services.AddDesignDomainSharedServices();
+
         // The [Service] dependencies the operations resolve: repositories and
         // the other server-only services. Singleton here so the in-memory rows
         // survive across requests.

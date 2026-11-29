@@ -350,7 +350,7 @@ public static class DomainRegistration
     }
 }
 ```
-<sup><a href='/src/Design/Design.Domain/DI/DomainRegistration.cs#L14-L35' title='Snippet source file'>snippet source</a> | <a href='#snippet-skill-rules-di-registration' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/src/Design/Design.Domain/DI/DomainRegistration.cs#L21-L42' title='Snippet source file'>snippet source</a> | <a href='#snippet-skill-rules-di-registration' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 A rule runs every time its trigger property is set, and rules contain no debouncing. Bind the property so it is set on field commit: `MudNeatooTextField` and `MudNeatooNumericField` commit when the field loses focus, so a server-calling rule behind them makes one call per committed value.

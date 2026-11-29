@@ -38,6 +38,9 @@ internal static class ClientServices
         // The domain's DI-provided rules, registered on both tiers.
         services.AddDesignDomainRules();
 
+        // The services the domain's constructors take, registered on both tiers.
+        services.AddDesignDomainSharedServices();
+
         // RemoteFactory's transport: this app's own two-line helper, not a
         // library method. It registers the keyed HttpClient the proxies call
         // through (RemoteFactoryServices.HttpClientKey) - the RemoteFactory

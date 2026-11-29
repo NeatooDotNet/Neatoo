@@ -940,7 +940,7 @@ public class DualUseRow
     public string City { get; set; } = "";
 }
 ```
-<sup><a href='/src/Design/Design.Domain/FactoryOperations/RemoteBoundary.cs#L269-L353' title='Snippet source file'>snippet source</a> | <a href='#snippet-skill-entity-both-roles' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/src/Design/Design.Domain/FactoryOperations/RemoteBoundary.cs#L270-L354' title='Snippet source file'>snippet source</a> | <a href='#snippet-skill-entity-both-roles' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 ## Related
