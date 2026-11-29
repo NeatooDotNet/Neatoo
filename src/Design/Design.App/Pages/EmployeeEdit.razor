@@ -87,6 +87,7 @@
                                     Class="mb-3" />
                 @* end-snippet *@
 
+                @* begin-snippet: docs-mud-save-button *@
                 <MudButton Variant="Variant.Filled"
                            Color="Color.Primary"
                            Disabled="@(!Vm.CanSave)"
@@ -94,6 +95,7 @@
                            Class="mr-2">
                     Save
                 </MudButton>
+                @* end-snippet *@
                 <MudButton Variant="Variant.Text" OnClick="CancelAsync">Cancel</MudButton>
             }
             else

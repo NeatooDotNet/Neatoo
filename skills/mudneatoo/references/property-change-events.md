@@ -119,7 +119,7 @@ The Employee page does the four that apply to a page. It subscribes to the emplo
     }
 }
 ```
-<sup><a href='/src/Design/Design.App/Pages/EmployeeEdit.razor#L111-L175' title='Snippet source file'>snippet source</a> | <a href='#snippet-skill-mud-page-code' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/src/Design/Design.App/Pages/EmployeeEdit.razor#L113-L177' title='Snippet source file'>snippet source</a> | <a href='#snippet-skill-mud-page-code' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 ## Common Misconception: Blazor Does Not Auto-Subscribe

@@ -76,6 +76,7 @@ internal sealed class EmployeeEditViewModel
         await Load(Employee.Id);
     }
 
+    #region docs-mud-viewmodel-save
     public bool CanSave => Employee?.IsSavable ?? false;
 
     public async Task Save()
@@ -95,5 +96,6 @@ internal sealed class EmployeeEditViewModel
         Employee = (IEmployee?)await Employee.Save();
         IsEditing = false;
     }
+    #endregion
 }
 #endregion

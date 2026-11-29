@@ -482,7 +482,7 @@ else
 }
 </div>
 ```
-<sup><a href='/src/Design/Design.App/Pages/EmployeeEdit.razor#L22-L106' title='Snippet source file'>snippet source</a> | <a href='#snippet-skill-mud-page' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/src/Design/Design.App/Pages/EmployeeEdit.razor#L22-L108' title='Snippet source file'>snippet source</a> | <a href='#snippet-skill-mud-page' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 <!-- snippet: skill-mud-page-code -->
@@ -552,7 +552,7 @@ else
     }
 }
 ```
-<sup><a href='/src/Design/Design.App/Pages/EmployeeEdit.razor#L111-L175' title='Snippet source file'>snippet source</a> | <a href='#snippet-skill-mud-page-code' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/src/Design/Design.App/Pages/EmployeeEdit.razor#L113-L177' title='Snippet source file'>snippet source</a> | <a href='#snippet-skill-mud-page-code' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 The ViewModel it injects:
@@ -636,7 +636,7 @@ internal sealed class EmployeeEditViewModel
     }
 }
 ```
-<sup><a href='/src/Design/Design.App/ViewModels/EmployeeEditViewModel.cs#L23-L99' title='Snippet source file'>snippet source</a> | <a href='#snippet-skill-mud-viewmodel' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/src/Design/Design.App/ViewModels/EmployeeEditViewModel.cs#L23-L101' title='Snippet source file'>snippet source</a> | <a href='#snippet-skill-mud-viewmodel' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 ### Key Points in the Page Structure

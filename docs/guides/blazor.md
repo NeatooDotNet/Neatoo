@@ -17,11 +17,15 @@ In `Program.cs`, register MudBlazor with `builder.Services.AddMudServices();` ne
 
 Add the namespaces to `_Imports.razor`:
 
+<!-- snippet: skill-mud-usings -->
+<a id='snippet-skill-mud-usings'></a>
 ```razor
 @using Neatoo.Blazor.MudNeatoo.Components
 @using Neatoo.Blazor.MudNeatoo.Validation
 @using Neatoo.Blazor.MudNeatoo.Extensions
 ```
+<sup><a href='/src/Design/Design.App/_Imports.razor#L9-L13' title='Snippet source file'>snippet source</a> | <a href='#snippet-skill-mud-usings' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 ## Component Overview
 
@@ -48,11 +52,17 @@ Every input component takes an `EntityProperty` parameter typed `IEntityProperty
 
 Set `EntityProperty` to the property object from the entity's indexer. The component reads `DisplayName` for its label (from `[DisplayName]`, or the property name), and on change calls `IEntityProperty.SetValue(value)` — the same path the partial property setter takes, so every rule registered on the property runs with `ChangeReason.UserEdit`.
 
+The Razor on this page is compiled: most of it is the Employee page of the repository's Design.App. That page holds its aggregate in a ViewModel, so `Vm.Employee` is the `IEmployee`.
+
+<!-- snippet: skill-mud-text-field -->
+<a id='snippet-skill-mud-text-field'></a>
 ```razor
-<MudNeatooTextField T="string"
-                    EntityProperty="@employee[nameof(IEmployee.FirstName)]"
-                    Variant="Variant.Outlined" />
+<MudNeatooTextField T="string" EntityProperty="@Vm.Employee[nameof(IEmployee.FirstName)]" Variant="Variant.Outlined" Class="mb-3" />
+<MudNeatooTextField T="string" EntityProperty="@Vm.Employee[nameof(IEmployee.LastName)]" Variant="Variant.Outlined" Class="mb-3" />
+<MudNeatooTextField T="string" EntityProperty="@Vm.Employee[nameof(IEmployee.Email)]" Variant="Variant.Outlined" Class="mb-3" />
 ```
+<sup><a href='/src/Design/Design.App/Pages/EmployeeEdit.razor#L34-L38' title='Snippet source file'>snippet source</a> | <a href='#snippet-skill-mud-text-field' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 Text and numeric fields are `Immediate="false"`: they commit when the field loses focus, so a rule behind them — including an async rule that calls the server through a `[Remote, Execute]` command — runs once per committed value, not once per keystroke.
 
@@ -94,23 +104,19 @@ public void Indexer_ExposesPropertyMetadata()
 
 A MudNeatoo component shows the property's `PropertyMessages` under the input. Each rule stores its messages on the trigger property under the rule's stable id, so a message disappears when the rule that produced it passes. Nothing is wired in the page; the component subscribes to the property object's `PropertyChanged` and re-renders when `PropertyMessages` or `IsValid` change.
 
-```razor
-<MudNeatooTextField T="string"
-                    EntityProperty="@employee[nameof(IEmployee.Email)]" />
-```
-
 When a property has async rules, `IsValid` is final only after they finish. Before reading validity in code — a test, or a UI event handler such as a button's click handler — `await entity.WaitForTasks()`. A change made through a MudNeatoo input is waited for like any other write, whether or not the input's own change has been awaited. The component does not need to wait, because it re-renders when the rule completes. A `NeatooPropertyChanged` handler must not await it; see [Awaiting inside a NeatooPropertyChanged handler](#awaiting-inside-a-neatoopropertychanged-handler).
 
 ## Validation Summary
 
 `NeatooValidationSummary` renders every message in the aggregate in one `MudAlert`. It subscribes to the root's `NeatooPropertyChanged`, which carries changes from every descendant, so a child's broken rule reaches the summary too.
 
+<!-- snippet: skill-mud-validation-summary -->
+<a id='snippet-skill-mud-validation-summary'></a>
 ```razor
-<NeatooValidationSummary Entity="@order"
-                         ShowHeader="false"
-                         Dense="true"
-                         IncludePropertyNames="false" />
+<NeatooValidationSummary Entity="@Vm.Employee" ShowHeader="false" Dense="true" Class="mb-4" />
 ```
+<sup><a href='/src/Design/Design.App/Pages/EmployeeEdit.razor#L30-L32' title='Snippet source file'>snippet source</a> | <a href='#snippet-skill-mud-validation-summary' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 Parameters: `Entity` (required, `IValidateMetaProperties`), `ShowHeader`, `HeaderText`, `Dense`, `IncludePropertyNames`, `Variant`, `Elevation`, `Class`. The entity's `PropertyMessages` is the collection it displays: `IsValid` aggregates the object and every descendant, `IsSelfValid` is the object alone, and a child's messages are visible on the parent:
 
@@ -141,34 +147,53 @@ public async Task InvalidChild_MakesParentInvalid_ButNotSelfInvalid()
 
 ## Form Integration
 
-Use `MudForm` with MudNeatoo components, not `EditForm` with `DataAnnotationsValidator`: the annotations validator knows nothing about `AddValidation`, class-based rules or `PropertyMessages`. Bind the Save button to `IsSavable` — `(IsModified || IsNew) && IsValid && !IsBusy`, with no save in flight — so it is enabled for a new entity and disabled while async rules run, while the entity is invalid, and while a save is in flight.
+Nothing wraps MudNeatoo components: no `MudForm` validation, and no `EditForm` with `DataAnnotationsValidator`. The annotations validator knows nothing about `AddValidation`, class-based rules or `PropertyMessages`, and the summary and each input already show the entity's own messages. A form is the summary, the inputs and a Save button.
 
+Bind the Save button to `IsSavable` — `(IsModified || IsNew) && IsValid && !IsBusy`, with no save in flight — so it is enabled for a new entity and disabled while async rules run, while the entity is invalid, and while a save is in flight. The Employee page reads it through its ViewModel's `CanSave`:
+
+<!-- snippet: docs-mud-save-button -->
+<a id='snippet-docs-mud-save-button'></a>
 ```razor
-<MudForm>
-    <NeatooValidationSummary Entity="@employee" ShowHeader="false" Dense="true" />
-
-    <MudNeatooTextField T="string" EntityProperty="@employee[nameof(IEmployee.FirstName)]" />
-    <MudNeatooTextField T="string" EntityProperty="@employee[nameof(IEmployee.LastName)]" />
-    <MudNeatooTextField T="string" EntityProperty="@employee[nameof(IEmployee.Email)]" />
-
-    <MudButton OnClick="Save" Disabled="@(!employee.IsSavable)" Variant="Variant.Filled" Color="Color.Primary">
-        Save
-    </MudButton>
-</MudForm>
+<MudButton Variant="Variant.Filled"
+           Color="Color.Primary"
+           Disabled="@(!Vm.CanSave)"
+           OnClick="SaveAsync"
+           Class="mr-2">
+    Save
+</MudButton>
 ```
+<sup><a href='/src/Design/Design.App/Pages/EmployeeEdit.razor#L90-L98' title='Snippet source file'>snippet source</a> | <a href='#snippet-docs-mud-save-button' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
-The Save handler awaits `WaitForTasks()`, checks `IsSavable`, and keeps the instance `Save()` returns. The wait and the check are for a caller that is not behind the bound button; see [A click while a rule is running](#a-click-while-a-rule-is-running).
+The save handler is the ViewModel's. It awaits `WaitForTasks()`, checks `IsSavable`, and keeps the instance `Save()` returns. The wait and the check are for a caller that is not behind the bound button; see [A click while a rule is running](#a-click-while-a-rule-is-running).
 
-```razor
-@code {
-    private async Task Save()
+<!-- snippet: docs-mud-viewmodel-save -->
+<a id='snippet-docs-mud-viewmodel-save'></a>
+```cs
+public bool CanSave => Employee?.IsSavable ?? false;
+
+public async Task Save()
+{
+    if (Employee is null)
     {
-        await employee!.WaitForTasks();
-        if (!employee.IsSavable) return;
-        employee = (IEmployee?)await employee.Save();
+        return;
     }
+
+    await Employee.WaitForTasks();
+
+    if (!Employee.IsSavable)
+    {
+        return;
+    }
+
+    Employee = (IEmployee?)await Employee.Save();
+    IsEditing = false;
 }
 ```
+<sup><a href='/src/Design/Design.App/ViewModels/EmployeeEditViewModel.cs#L79-L99' title='Snippet source file'>snippet source</a> | <a href='#snippet-docs-mud-viewmodel-save' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
+
+`Save()` returns a new instance, so the page's `SaveAsync` calls the ViewModel and then moves its own subscription to that instance. The page code is under [StateHasChanged Integration](#statehaschanged-integration).
 
 A `[Create]` runs paused, so a freshly created entity reports `IsValid == true` until a rule runs: an empty required field has not been validated yet. Running the rules to *validate* a returned object is right here, and it is the developer's choice, made in the `[Create]` — the framework never makes it: a `[Create]` that must not hand back an unvalidated form calls `RunRules()` before returning, so the empty required fields show their messages and `IsSavable` is false until they are filled. A choice made for that operation, never a step every operation ends with. After that, every committed field runs its own rules.
 
@@ -203,13 +228,7 @@ public async Task Address_InvalidAddressType_IsInvalid()
 
 ## Busy State Handling
 
-While an async rule runs, the property's `IsBusy` is true, the entity's `IsBusy` is true, and `IsSavable` is false. The property object's `IsBusy` is per field: it is true while that property has a write or an async rule in flight, so one slow lookup disables one input, not the form. The component disables its input while `IsBusy`; it also accepts a `Disabled` parameter, OR'd with `IsBusy`, for a UI-driven condition. You cannot force a field enabled while a rule is running.
-
-```razor
-<MudNeatooTextField T="string"
-                    EntityProperty="@order[nameof(IOrder.CustomerName)]"
-                    Disabled="@(order.Status == "Shipped")" />
-```
+While an async rule runs, the property's `IsBusy` is true, the entity's `IsBusy` is true, and `IsSavable` is false. The property object's `IsBusy` is per field: it is true while that property has a write or an async rule in flight, so one slow lookup disables one input, not the form. The component disables its input while `IsBusy`; it also accepts a `Disabled` parameter, OR'd with `IsBusy`. The grade select under [Select, Checkbox, Date, Numeric and Autocomplete](#select-checkbox-date-numeric-and-autocomplete) passes one, bound to a fact of the entity: an inactive employee's grade is frozen. You cannot force a field enabled while a rule is running.
 
 <!-- snippet: skill-is-busy -->
 <a id='snippet-skill-is-busy'></a>
@@ -310,29 +329,68 @@ Read-only components stay visually enabled but reject edits. View/edit mode swit
 
 Every input binds the same way; only the wrapped component changes. Each one commits through `SetValue`, so rules run and `PropertyMessages` display without any handler code.
 
+A select's options are `MudSelectItem` children, each a value of the property's type; selecting one assigns it. Here the property is a `record` value object:
+
+<!-- snippet: skill-mud-select -->
+<a id='snippet-skill-mud-select'></a>
 ```razor
-@* Select: options are MudSelectItem children *@
-<MudNeatooSelect T="string" EntityProperty="@order[nameof(IOrder.Status)]">
-    <MudSelectItem Value="@("Draft")">Draft</MudSelectItem>
-    <MudSelectItem Value="@("Submitted")">Submitted</MudSelectItem>
+@* A record bound through MudNeatoo: the options are values, and
+   selecting one assigns it. Disabled binds a business fact as it
+   is - an inactive employee's grade is frozen - with no
+   condition of the page's own. T is the record type: Razor-generated code
+   cannot carry a nullable annotation. *@
+<MudNeatooSelect T="PayGrade"
+                 EntityProperty="@Vm.Employee[nameof(IEmployee.Grade)]"
+                 Disabled="@(!Vm.Employee.IsActive)"
+                 Class="mb-3">
+    @foreach (var grade in Vm.Grades)
+    {
+        <MudSelectItem T="PayGrade" Value="@grade">@grade.Code</MudSelectItem>
+    }
 </MudNeatooSelect>
-
-@* Boolean *@
-<MudNeatooCheckBox T="bool" EntityProperty="@employee[nameof(IEmployee.IsActive)]" />
-
-@* Date: DateTime? properties. TimePicker binds TimeSpan?, DateRangePicker binds DateRange *@
-<MudNeatooDatePicker EntityProperty="@employee[nameof(IEmployee.HireDate)]"
-                     MaxDate="@DateTime.Today" />
-
-@* Numeric *@
-<MudNeatooNumericField T="int" EntityProperty="@item[nameof(IOrderItem.Quantity)]" />
-<MudNeatooNumericField T="decimal" EntityProperty="@item[nameof(IOrderItem.UnitPrice)]"
-                       Adornment="Adornment.Start" AdornmentText="$" />
-
-@* Autocomplete: SearchFunc supplies the candidates *@
-<MudNeatooAutocomplete T="string" EntityProperty="@address[nameof(IAddress.State)]"
-                       SearchFunc="@SearchStates" />
 ```
+<sup><a href='/src/Design/Design.App/Pages/EmployeeEdit.razor#L60-L75' title='Snippet source file'>snippet source</a> | <a href='#snippet-skill-mud-select' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
+
+A checkbox binds a `bool` property:
+
+<!-- snippet: skill-mud-checkbox -->
+<a id='snippet-skill-mud-checkbox'></a>
+```razor
+<MudNeatooCheckBox T="bool" EntityProperty="@Vm.Employee[nameof(IEmployee.IsActive)]" Label="Active" Class="mb-3" />
+```
+<sup><a href='/src/Design/Design.App/Pages/EmployeeEdit.razor#L56-L58' title='Snippet source file'>snippet source</a> | <a href='#snippet-skill-mud-checkbox' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
+
+A date picker binds a `DateTime?` property. `MudNeatooTimePicker` binds `TimeSpan?` and `MudNeatooDateRangePicker` binds `DateRange`.
+
+<!-- snippet: skill-mud-date-picker -->
+<a id='snippet-skill-mud-date-picker'></a>
+```razor
+<MudNeatooDatePicker EntityProperty="@Vm.Employee[nameof(IEmployee.HireDate)]"
+                     MaxDate="@DateTime.Today"
+                     DateFormat="yyyy-MM-dd"
+                     Editable="true"
+                     Class="mb-3" />
+```
+<sup><a href='/src/Design/Design.App/Pages/EmployeeEdit.razor#L40-L46' title='Snippet source file'>snippet source</a> | <a href='#snippet-skill-mud-date-picker' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
+
+A numeric field:
+
+<!-- snippet: skill-mud-numeric-field -->
+<a id='snippet-skill-mud-numeric-field'></a>
+```razor
+<MudNeatooNumericField T="decimal"
+                       EntityProperty="@Vm.Employee[nameof(IEmployee.Salary)]"
+                       Adornment="Adornment.Start"
+                       AdornmentText="$"
+                       Class="mb-3" />
+```
+<sup><a href='/src/Design/Design.App/Pages/EmployeeEdit.razor#L48-L54' title='Snippet source file'>snippet source</a> | <a href='#snippet-skill-mud-numeric-field' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
+
+`MudNeatooAutocomplete<T>` binds the same way and takes a `SearchFunc` that supplies the candidates.
 
 Range and format constraints are validation attributes on the property, not component parameters: the component displays what the rule reports.
 
@@ -436,17 +494,26 @@ public async Task FetchedEntity_IsSavableWhenModified()
 
 ## Customizing Component Appearance
 
-Each component forwards a curated set of its wrapped MudBlazor component's parameters — `Variant`, `Margin`, `HelperText`, `Adornment`, `AdornmentText`, `Class`, `Lines`, and others — not every parameter (`MudNeatooTextField` has no `Mask` or `Label`, for example: the label is `DisplayName`). `ReadOnly` and `Disabled` are never forwarded as-is (see above). A parameter that is not forwarded means manual binding for that field.
+Each component forwards a curated set of its wrapped MudBlazor component's parameters — `Variant`, `Margin`, `HelperText`, `Adornment`, `AdornmentText`, `Class`, `Lines`, and others — not every parameter (`MudNeatooTextField` has no `Mask` or `Label`, for example: the label is `DisplayName`). `ReadOnly` and `Disabled` are never forwarded as-is (see above). A parameter that is not forwarded means manual binding for that field. The text fields under [Basic Property Binding](#basic-property-binding) pass `Variant` and `Class`.
 
+`MudNeatooTextField` also forwards `UserAttributes` (`Dictionary<string, object>`), which MudBlazor spreads onto the native `<input>`/`<textarea>` — the escape hatch for `spellcheck`, inline `style` and other attributes with no typed parameter. The notes field passes it, with the multi-line parameters:
+
+<!-- snippet: skill-mud-multiline -->
+<a id='snippet-skill-mud-multiline'></a>
 ```razor
+@* A textarea that grows with its content up to 20 lines, with the
+   browser's spellcheck - an HTML attribute MudBlazor has no
+   parameter for, passed through UserAttributes. *@
 <MudNeatooTextField T="string"
-                    EntityProperty="@employee[nameof(IEmployee.LastName)]"
-                    Variant="Variant.Outlined"
-                    Margin="Margin.Dense"
-                    HelperText="As it appears on the payroll record" />
+                    EntityProperty="@Vm.Employee[nameof(IEmployee.Notes)]"
+                    Lines="4"
+                    Sizing="InputSizing.Auto"
+                    MaxLines="20"
+                    UserAttributes="@(new() { ["spellcheck"] = "true" })"
+                    Class="mb-3" />
 ```
-
-`MudNeatooTextField` also forwards `UserAttributes` (`Dictionary<string, object>`), which MudBlazor spreads onto the native `<input>`/`<textarea>` — the escape hatch for `spellcheck`, inline `style` and other attributes with no typed parameter.
+<sup><a href='/src/Design/Design.App/Pages/EmployeeEdit.razor#L77-L88' title='Snippet source file'>snippet source</a> | <a href='#snippet-skill-mud-multiline' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 ## Property Extensions
 
@@ -469,6 +536,80 @@ MudNeatoo components use Blazor's two-way binding, but against the property obje
 Blazor does not observe `INotifyPropertyChanged` on its own. A MudNeatoo component subscribes to its property object's `PropertyChanged` in `OnInitialized` and calls `InvokeAsync(StateHasChanged)` when `PropertyMessages`, `IsValid`, `IsBusy` or `IsReadOnly` change (most also on `Value`; `MudNeatooTextField` leaves the value display to MudBlazor's own binding). Components unsubscribe in `Dispose`.
 
 Anything else on the page that shows entity state — a `MudText` bound to `@order.TotalAmount`, the Save button's `Disabled` — re-renders only because the page subscribes to the entity's `PropertyChanged` (for `IsSavable`, `IsValid`, `IsBusy`, `IsModified` and its own properties) and calls `StateHasChanged`; a view-only page with no form has to subscribe itself. A derived value therefore lives in the domain as a rule-written `private set` property, which raises the event the page needs; computing it in a `PropertyChanged` handler in the page is business logic in the UI.
+
+The Employee page shows the Save button and the view-mode text, so it subscribes to the employee's own `PropertyChanged`, and it moves the subscription when Save or Cancel leaves the ViewModel holding a new instance:
+
+<!-- snippet: skill-mud-page-code -->
+<a id='snippet-skill-mud-page-code'></a>
+```razor
+@code {
+    [Parameter] public Guid? Id { get; set; }
+
+    private IEmployee? _subscribed;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Id is Guid id)
+        {
+            await Vm.Load(id);
+        }
+        else
+        {
+            Vm.New();
+        }
+
+        Resubscribe();
+    }
+
+    // The input components subscribe to their own property wrappers. The Save
+    // button and the view-mode text read the employee itself, so the page
+    // re-renders on the employee's own PropertyChanged: its own properties and
+    // meta flags. It has no child list, so nothing else is needed.
+    private void Resubscribe()
+    {
+        if (_subscribed is not null)
+        {
+            _subscribed.PropertyChanged -= OnEntityChanged;
+        }
+
+        _subscribed = Vm.Employee;
+
+        if (_subscribed is not null)
+        {
+            _subscribed.PropertyChanged += OnEntityChanged;
+        }
+    }
+
+    // Save and Cancel each leave the ViewModel holding a new instance.
+    private async Task SaveAsync()
+    {
+        await Vm.Save();
+        Resubscribe();
+        StateHasChanged();
+    }
+
+    private async Task CancelAsync()
+    {
+        await Vm.CancelEdit();
+        Resubscribe();
+        StateHasChanged();
+    }
+
+    private void OnEntityChanged(object? sender, PropertyChangedEventArgs e) => InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        if (_subscribed is not null)
+        {
+            _subscribed.PropertyChanged -= OnEntityChanged;
+        }
+    }
+}
+```
+<sup><a href='/src/Design/Design.App/Pages/EmployeeEdit.razor#L113-L177' title='Snippet source file'>snippet source</a> | <a href='#snippet-skill-mud-page-code' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
+
+The event it subscribes to:
 
 <!-- snippet: skill-property-changed -->
 <a id='snippet-skill-property-changed'></a>
@@ -528,26 +669,31 @@ The handler in the test above does its work and returns; the test awaits `WaitFo
 
 ## Using Standard MudBlazor Components
 
-For a control without a MudNeatoo wrapper, or a parameter that is not forwarded, bind the MudBlazor component to the property object by hand. Read `Value`, call `SetValue` from `ValueChanged`, and bind `DisplayName`, `IsBusy`, `IsReadOnly` and the messages yourself — this is what the components do internally. This pattern needs only `IValidateProperty`, so it is also how a `ValidateBase` object is bound.
+For a control without a MudNeatoo wrapper, or a parameter that is not forwarded (a `Mask`, for example), bind the MudBlazor component to the property object by hand. Read the value, call `SetValue` from `ValueChanged`, and bind the messages, `IsBusy` and `IsReadOnly` yourself — this is what the components do internally. This pattern needs only `IValidateProperty`, so it is also how a `ValidateBase` object is bound. The block below binds an input model's property; on an entity property, `DisplayName` supplies the label.
 
+<!-- snippet: skill-input-model-manual-binding -->
+<a id='snippet-skill-input-model-manual-binding'></a>
 ```razor
-@{ var phoneProp = entity[nameof(IPatient.PrimaryPhone)]; }
+@* MudNeatoo fields take an IEntityProperty; an input model's properties are
+   IValidateProperty, so the page binds the property object by hand: the value,
+   then the messages, busy and read-only state the property object carries; the value commits through SetValue, as MudNeatoo does. *@
+@{ var name = _model[nameof(IDemoInputModel.Name)]; }
 <MudTextField T="string"
-              Value="@((string?)phoneProp.Value)"
-              ValueChanged="@(async (string v) => await phoneProp.SetValue(v))"
-              Label="@phoneProp.DisplayName"
-              Disabled="@phoneProp.IsBusy"
-              ReadOnly="@phoneProp.IsReadOnly"
-              Immediate="false"
-              Mask="@(new PatternMask("(000) 000-0000"))" />
-@if (!phoneProp.IsValid)
+              Label="Name"
+              Value="@_model.Name"
+              ValueChanged="@(async (string v) => await name.SetValue(v))"
+              Error="@(!name.IsValid)"
+              ErrorText="@string.Join(" ", name.PropertyMessages.Select(m => m.Message))"
+              Disabled="@name.IsReadOnly" />
+@if (name.IsBusy)
 {
-    @foreach (var msg in phoneProp.PropertyMessages)
-    { <MudText Color="Color.Error">@msg.Message</MudText> }
+    <MudProgressLinear Indeterminate="true" />
 }
 ```
+<sup><a href='/src/Design/Design.App/Pages/InputModelPage.razor#L13-L29' title='Snippet source file'>snippet source</a> | <a href='#snippet-skill-input-model-manual-binding' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
-`SetValue` runs the same rules as the property setter but returns a `Task`, so the handler can await them. Set `Immediate="false"` on a manually bound text field: a field that sets the property on every keystroke runs the rules on every keystroke.
+`SetValue` runs the same rules as the property setter but returns a `Task`, so the handler can await them. A `MudTextField` commits when it loses focus unless `Immediate` is set. Leave it unset on a manually bound field: a field that sets the property on every keystroke runs the rules on every keystroke.
 
 <!-- snippet: skill-set-value -->
 <a id='snippet-skill-set-value'></a>
@@ -633,4 +779,4 @@ Keep EF Core out of the client by splitting data access into two projects: a **D
 
 ---
 
-**UPDATED:** 2026-10-06
+**UPDATED:** 2026-11-29
