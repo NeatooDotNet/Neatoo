@@ -65,6 +65,7 @@ public static class TestTargetFactory
 /// </summary>
 [TestClass]
 [KnockOff<IRuleManager>]
+[KnockOff<IValidateBase>]
 public partial class ActionFluentRuleTests
 {
     #region Constructor Tests
@@ -224,7 +225,7 @@ public partial class ActionFluentRuleTests
         // Arrange
         Action<TestValidateTarget> action = t => { };
         var rule = new ActionFluentRule<TestValidateTarget>(action);
-        var differentTargetStub = new RuleProxyTests.Stubs.IValidateBase();
+        var differentTargetStub = new Stubs.IValidateBase();
 
         // Act & Assert - should throw because stub is not TestValidateTarget
         await Assert.ThrowsExactlyAsync<InvalidTargetTypeException>(async () =>
@@ -1087,7 +1088,7 @@ public class ActionAsyncFluentRuleTests
         // Arrange
         Func<TestValidateTarget, Task> asyncAction = async t => await Task.CompletedTask;
         var rule = new ActionAsyncFluentRule<TestValidateTarget>(asyncAction);
-        var differentTargetStub = new RuleProxyTests.Stubs.IValidateBase();
+        var differentTargetStub = new ActionFluentRuleTests.Stubs.IValidateBase();
 
         // Act & Assert
         await Assert.ThrowsExactlyAsync<InvalidTargetTypeException>(async () =>
